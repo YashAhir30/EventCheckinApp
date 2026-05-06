@@ -253,17 +253,21 @@ class _EventSetupScreenState extends State<EventSetupScreen>
                               selectedTime.minute,
                             );
 
-                            final success =
-                                await context.read<EventProvider>().createEvent(
-                                      name: nameController.text,
-                                      dateTime: dateTime,
-                                      maxCapacity:
-                                          int.parse(capacityController.text),
-                                    );
+                            // Capture references before async gap
+                            final navigator = Navigator.of(ctx);
+                            final messenger = ScaffoldMessenger.of(ctx);
+                            final provider = context.read<EventProvider>();
 
-                            if (success && ctx.mounted) {
-                              Navigator.pop(ctx);
-                              ScaffoldMessenger.of(ctx).showSnackBar(
+                            final success = await provider.createEvent(
+                              name: nameController.text,
+                              dateTime: dateTime,
+                              maxCapacity:
+                                  int.parse(capacityController.text),
+                            );
+
+                            if (success) {
+                              navigator.pop();
+                              messenger.showSnackBar(
                                 SnackBar(
                                   content: Row(
                                     children: [
